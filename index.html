@@ -68,6 +68,7 @@ footer{font-size:13px;color:var(--mute)}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;aspect-ratio:auto;height:min(80vw,440px)}}
 @media(max-width:600px){.maphint{display:none}}
 @media(prefers-reduced-motion:reduce){.pulse{display:none}}
+.ph{display:none}.iph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 :root{--crema:#7b2232}
 /* === Styl skandynawski === */
 :root{--bg:light-dark(#f7f5f1,#121211);--ink:light-dark(#1c1c1a,#efece6);--mute:light-dark(#6f6c66,#a8a49c);--line:light-dark(#dedad2,#2c2b28);--panel:light-dark(#efece6,#1a1918);--on:#ffffff;--park:#2f7a52;--map:var(--crema)}
@@ -186,11 +187,12 @@ footer.band{background:color-mix(in srgb,var(--crema) 45%,#000);color:color-mix(
 (async () => {
 const CAFES = await (await fetch("cafes.json", {cache:"no-cache"})).json();
 CAFES.forEach(c => { c.hours = c.hoursManual || c.hoursOsm; c.hoursSrc = c.hoursManual ? "ręcznie" + (c.hoursManualSrc ? ", " + c.hoursManualSrc : "") : (c.hoursOsm ? "OpenStreetMap, aktualizowane co tydzień" : null); });
+const IMG = (document.documentElement.dataset.base||"")+"img/";
 const WEEKEND = [
-  { title:"Żoliborz i Prochownia", cafe:"Kredki", also:"Błysk", when:"Żoliborz · spacer", text:"Kawa na wynos z Błysku albo chwila z książką w jasnych Kredkach, a potem spacer na Prochownię Żoliborz. Obie kawiarnie są kilka minut od parku." },
-  { title:"Tekla pod drzewami", cafe:"Tekla", when:"Muranów · latem", text:"Przelew w ogródku pod wysokimi drzewami skweru, potem spacer do Ogrodu Krasińskich." },
+  { title:"Żoliborz i Prochownia", cafe:"Kredki", also:"Błysk", photo:"kredki-4", when:"Żoliborz · spacer", text:"Kawa na wynos z Błysku albo chwila z książką w jasnych Kredkach, a potem spacer na Prochownię Żoliborz. Obie kawiarnie są kilka minut od parku." },
+  { title:"Tekla pod drzewami", cafe:"Tekla", photo:"tekla-ogrodek", when:"Muranów · latem", text:"Przelew w ogródku pod wysokimi drzewami skweru, potem spacer do Ogrodu Krasińskich." },
   { title:"Muszelka i Saska Kępa", cafe:"Muszelka", when:"Saska Kępa · po południu", text:"Kawa przy stoliku przed lokalem, a potem spacer uliczkami Saskiej Kępy. Rano w weekend tłoczno od śniadań." },
-  { title:"Stare Bielany pod wiśniami", cafe:"Ministerstwo Kawy", when:"Bielany · wiosną", text:"Kawa przy stoliku pod kwitnącymi wiśniami, potem spacer ulicą Płatniczą i okolicznymi uliczkami." }
+  { title:"Stare Bielany pod wiśniami", cafe:"Ministerstwo Kawy", photo:"ministerstwo-kawy-3", when:"Bielany · wiosną", text:"Kawa przy stoliku pod kwitnącymi wiśniami, potem spacer ulicą Płatniczą i okolicznymi uliczkami." }
 ];
 const TAGS = { spotkanie:"Spotkanie", randka:"Randka", ksiazka:"Kawa z książką", laptop:"Praca z laptopem", rower:"Na rower" };
 const hasPark = c => c.park && !/^brak/i.test(c.park);
@@ -329,7 +331,7 @@ function render(){
   if(st.me) v.sort((a,b)=>a.d-b.d);
   $("count").textContent=`Pokazuję ${v.length} z ${CAFES.length}`;
   $("list").innerHTML = v.length ? v.map(({c,d},i)=>{ const h=todayInfo(c);
-    return `<article class="card${c.id===st.sel?" on":""}" data-id="${c.id}">
+    return `<article class="card${c.id===st.sel?" on":""}${c.photo?" hasph":""}" data-id="${c.id}">${c.photo?`<img class="ph" src="${IMG}${c.photo}-m.jpg" alt="" loading="lazy">`:""}
       <div class="top"><h3>${esc(c.name)}${st.me&&i===0?'<span class="near">najbliżej</span>':""}</h3>${d!=null?`<span class="dist">${fmtKm(d)}</span>`:""}</div>
       <div class="meta">${esc(c.district)} · ${esc(c.address.replace(/\s*\(.*\)/,""))}${h?` · <span class="${h.open?"open":h.open===false?"closed":""}">${esc(h.text)}</span>`:""}</div>
       <p>${esc(c.note)}</p>
@@ -349,7 +351,7 @@ function mini(c){ return `<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMi
   <path d="M120 60 C170 30, 210 70, 262 46" fill="none" stroke="#f3ebe4" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
   <circle cx="120" cy="60" r="9" fill="var(--crema)" stroke="var(--map)" stroke-width="2"/></svg>`; }
 const ideas=WEEKEND.filter(w=>CAFES.some(c=>c.name===w.cafe));
-$("weekend").innerHTML=ideas.map(w=>`<article class="idea">${mini()}<div class="in"><h3>${esc(w.title)}</h3><div class="when">${esc(w.when)}</div><p>${esc(w.text)}</p><div class="row" style="margin-top:auto"><button class="btn" data-show="${esc(w.cafe)}">${w.also?esc(w.cafe):"Pokaż na mapie"}</button>${w.also?`<button class="btn" data-show="${esc(w.also)}">${esc(w.also)}</button>`:""}</div></div></article>`).join("");
+$("weekend").innerHTML=ideas.map(w=>`<article class="idea">${w.photo?`<img class="iph" src="${IMG}${w.photo}-m.jpg" alt="" loading="lazy">`:mini()}<div class="in"><h3>${esc(w.title)}</h3><div class="when">${esc(w.when)}</div><p>${esc(w.text)}</p><div class="row" style="margin-top:auto"><button class="btn" data-show="${esc(w.cafe)}">${w.also?esc(w.cafe):"Pokaż na mapie"}</button>${w.also?`<button class="btn" data-show="${esc(w.also)}">${esc(w.also)}</button>`:""}</div></div></article>`).join("");
 document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{ const c=CAFES.find(x=>x.name===b.dataset.show);
   Object.assign(st,{district:"",sun:false,now:false}); st.tags.clear(); st.attrs.clear(); $("district").value="";
   st.sel=c.id; render(); map.setView([c.lat,c.lng],15); box.scrollIntoView({behavior:"smooth",block:"start"}); });
