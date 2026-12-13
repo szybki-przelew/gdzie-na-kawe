@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#21140d,#f3ebe4);--mute:light-dark(#6d5b50,#b9a698);--line:light-dark(#eadfd6,#3a2d24);--panel:light-dark(#faf6f2,#1e1712);--crema:#e9a23b;--river:#7fb8dc;--park:#4f8a5b;--map:#24170f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
@@ -110,6 +110,44 @@ select{border-radius:0;background:transparent;border:0;border-bottom:1px solid v
 .idea svg{height:72px}
 .idea .btn{background:transparent}
 :root,:root[data-theme=dark]{color-scheme:light}
+/* === Ożywienie: kolor przewodni === */
+:root{--deep:color-mix(in srgb,var(--crema) 72%,#000);--tint:color-mix(in srgb,var(--crema) 7%,#f7f5f1);--tint2:color-mix(in srgb,var(--crema) 14%,#f7f5f1);--cream:#f7f5f1}
+header.band{background:var(--crema);color:var(--cream);position:relative;overflow:hidden;padding-block:clamp(48px,9vw,112px) clamp(36px,6vw,72px)!important}
+header.band::before,header.band::after{content:"";position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--cream) 22%,transparent);pointer-events:none}
+header.band::before{width:min(70vw,640px);aspect-ratio:1;right:-12vw;top:-30%}
+header.band::after{width:min(46vw,420px);aspect-ratio:1;right:-2vw;top:5%;border-width:22px;border-color:color-mix(in srgb,var(--cream) 7%,transparent)}
+header .head{border:0;position:relative;z-index:1}
+header h1{color:var(--cream)}
+header .head p{color:color-mix(in srgb,var(--cream) 82%,transparent)}
+header .warn{border-left-color:color-mix(in srgb,var(--cream) 55%,transparent);color:color-mix(in srgb,var(--cream) 78%,transparent)}
+main.band{padding-top:clamp(28px,4vw,48px)!important}
+.mapbox{background:var(--tint2);box-shadow:0 0 0 1px var(--line)}
+#map{background:var(--tint2)}
+.leaflet-tile-pane{opacity:.78}
+.btn.primary{background:var(--crema);border-color:var(--crema);color:var(--cream)}
+.btn{border-color:var(--crema);color:var(--crema)}
+.btn[aria-pressed=true],.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--cream)}
+.filters{background:var(--tint);border:0;padding:18px;margin-top:16px}
+.chip{background:var(--cream);border-color:color-mix(in srgb,var(--crema) 22%,var(--line))}
+.chip:hover,.btn:hover{border-color:var(--deep)}
+.lbl,.count{color:var(--crema)}
+.count{border-top:0}
+.card:first-child{border-top:2px solid var(--crema)}
+.card{transition:background .15s}
+.card:hover{background:var(--tint)}
+.card.on{background:var(--tint);border-left:4px solid var(--crema)}
+.card h3,.card .top>*:first-child{color:var(--deep)}
+.tag,.tag.a{background:var(--tint2);border:0;color:var(--deep)}
+.links a{color:var(--crema);font-weight:600}
+.weekend{background:var(--deep)!important;color:var(--cream)}
+.weekend h2{color:var(--cream)}
+.idea{background:var(--cream);color:#1c1c1a}
+.idea h3{color:var(--deep)}
+.idea .btn{border-color:var(--crema);color:var(--crema)}
+.idea .btn:hover{background:var(--crema);color:var(--cream)}
+footer.band{background:color-mix(in srgb,var(--crema) 45%,#000);color:color-mix(in srgb,var(--cream) 70%,transparent)}
+.leaflet-tooltip{color:var(--deep);font-weight:600}
+.idea svg{background:var(--crema)}
 </style></head><body>
 <header class="band"><div class="wrap head">
   <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej.</p></div>
