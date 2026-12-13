@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8">
+<html lang="pl" data-base=""><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gdzie na kawę</title>
 <meta name="claude:search" content="Osobisty przewodnik po sprawdzonych kawiarniach specialty w Warszawie. Mapa z kropkami kawiarni, filtry po dzielnicy, okazji (spotkanie, randka, książka, laptop, rower) i udogodnieniach, przycisk najbliższej kawiarni, tryb ładnej pogody z ogródkami i filtr otwarte teraz. Na dole pomysły na weekendową kawę ze spacerem.">
@@ -149,9 +149,69 @@ main.band{padding-top:clamp(28px,4vw,48px)!important}
 footer.band{background:color-mix(in srgb,var(--crema) 45%,#000);color:color-mix(in srgb,var(--cream) 70%,transparent)}
 .leaflet-tooltip{color:var(--deep);font-weight:600}
 .idea svg{background:var(--crema)}
+/* === Styl inspirowany La Cabra: spokojny krem, oliwkowa czerń, burgund tylko jako akcent === */
+:root{--bg:#f8f1ec;--ink:#34352a;--mute:rgba(52,53,42,.72);--line:#e4dad3;--panel:#efe6e0;--beige:#ebe3de;--cream:#f8f1ec;--tint:#f3e9e3;--tint2:#ece0d9;--deep:color-mix(in srgb,var(--crema) 80%,#000)}
+body{font-family:Montserrat,Inter,system-ui,sans-serif;font-size:15px;color:var(--ink)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:300;color:var(--ink)}
+.topbar{background:var(--ink);color:var(--cream);font:500 12px/1 Montserrat,sans-serif;letter-spacing:.06em;text-align:center;padding:9px 16px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1000}
+.nav .logo{font:500 19px/1 Montserrat,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.nav .links2{display:flex;gap:clamp(14px,2.4vw,30px)}
+.nav .links2 a{font-family:Fraunces,Georgia,serif;font-size:18px;color:var(--ink);text-decoration:none}
+.nav .links2 a:hover{color:var(--crema)}
+@media(max-width:600px){.nav .links2 a:not(:first-child){display:none}}
+header.band{background:linear-gradient(100deg,color-mix(in srgb,var(--crema) 92%,#000) 0%,var(--crema) 55%,color-mix(in srgb,var(--crema) 70%,#c98a5a) 100%);min-height:clamp(320px,46vw,520px);display:flex;align-items:center}
+header.band::before,header.band::after{display:none}
+header .head{width:100%}
+header h1{font-size:clamp(44px,6.5vw,72px);font-weight:300;color:#fff}
+header .head p{color:rgba(255,255,255,.85);font-size:16px}
+header .warn{color:rgba(255,255,255,.8);border-left-color:rgba(255,255,255,.5)}
+.cup{position:absolute;right:max(5vw,16px);bottom:-6%;width:min(42vw,420px);opacity:.9;pointer-events:none}
+@media(max-width:700px){.cup{width:58vw;right:-8vw;opacity:.35}}
+.btn,.chip,.idea .btn{font:500 12px/1 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;border-radius:0;border:0;background:var(--beige);color:var(--ink);padding:14px 20px;min-height:44px}
+.chip{letter-spacing:.08em;padding:11px 14px;font-size:11px;min-height:38px}
+.btn.primary{background:var(--ink);color:var(--cream)}
+.btn:hover,.chip:hover{background:var(--tint2)}
+.btn.primary:hover{background:#000}
+.btn[aria-pressed=true],.chip[aria-pressed=true]{background:var(--crema);color:#fff}
+.filters{background:transparent;padding:18px 0 0;border-top:1px solid var(--line)}
+.lbl,.count{color:var(--ink);font-weight:500;letter-spacing:.2em;font-size:11px}
+select{border-bottom-color:var(--ink);font-family:Montserrat,sans-serif;font-size:15px}
+.mapbox{background:var(--panel);box-shadow:none}
+#map{background:var(--panel)}
+.leaflet-tile-pane{opacity:.62;filter:grayscale(1) sepia(.25) contrast(.95)}
+.card:first-child{border-top:1px solid var(--ink)}
+.card:hover,.card.on{background:var(--tint)}
+.card.on{border-left:3px solid var(--crema)}
+.card h3,.card .top>*:first-child{color:var(--ink);font-family:Fraunces,Georgia,serif;font-weight:400}
+.meta{font-size:12px;letter-spacing:.02em}
+.tag,.tag.a{background:transparent;border:1px solid var(--line);color:var(--mute);font-size:10px;letter-spacing:.16em}
+.links a{color:var(--crema)}
+.weekend{background:var(--bg)!important;color:var(--ink);border-top:1px solid var(--line)}
+.weekend h2{color:var(--ink)}
+.wk{gap:20px}
+.idea{background:transparent;color:var(--ink);position:relative}
+.idea svg{height:clamp(200px,24vw,280px);background:linear-gradient(160deg,color-mix(in srgb,var(--crema) 75%,#000),var(--crema))!important}
+.idea .in{padding:16px 0 0}
+.idea h3{color:var(--ink);font-size:24px}
+footer.band{background:var(--ink);color:rgba(248,241,236,.7)}
+.near{background:var(--crema);color:#fff;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+/* zdjęcia */
+header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18,.45) 45%,rgba(28,20,18,.05) 100%),url(img/typika.jpg) center 72%/cover no-repeat}
+@media(max-width:700px){header.band{background:linear-gradient(180deg,rgba(28,20,18,.25),rgba(28,20,18,.7)),url(img/typika.jpg) center 70%/cover no-repeat}}
+.ph{display:block;float:right;width:108px;aspect-ratio:4/5;object-fit:cover;margin:4px 0 10px 16px}
+.card.on .ph{float:none;width:100%;aspect-ratio:3/2;margin:0 0 16px}
+.tags{clear:none}
+.card::after{content:"";display:block;clear:both}
+.idea .iph{height:clamp(200px,24vw,280px);aspect-ratio:auto}
+.mapbox{top:84px}
+.card,#mapbox,#weekend{scroll-margin-top:84px}
+@media(max-width:860px){.mapbox{top:0}}
 </style></head><body>
+<div class="topbar">Sprawdzone kawiarnie specialty w Warszawie · mały szybki przelew</div>
+<nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a></div></nav>
 <header class="band"><div class="wrap head">
-  <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej.</p></div>
+  <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej. Wszystkie zdjęcia na tej stronie zostały zrobione przeze mnie, a opisy to wnioski z moich wizyt w kawiarniach. Daj znać, jeśli powinienem odwiedzić miejsce, którego jeszcze tu nie ma!</p></div>
   <p class="warn">Godziny otwarcia mogą się zmienić. Przed wyjściem sprawdź profil kawiarni w mediach społecznościowych.</p>
 </div></header>
 <main class="band" style="padding-top:8px"><div class="wrap main">
