@@ -3,9 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gdzie na kawę</title>
 <meta name="claude:search" content="Osobisty przewodnik po sprawdzonych kawiarniach specialty w Warszawie. Mapa z kropkami kawiarni, filtry po dzielnicy, okazji (spotkanie, randka, książka, laptop, rower) i udogodnieniach, przycisk najbliższej kawiarni, tryb ładnej pogody z ogródkami i filtr otwarte teraz. Na dole pomysły na weekendową kawę ze spacerem.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#21140d,#f3ebe4);--mute:light-dark(#6d5b50,#b9a698);--line:light-dark(#eadfd6,#3a2d24);--panel:light-dark(#faf6f2,#1e1712);--crema:#e9a23b;--river:#7fb8dc;--park:#4f8a5b;--map:#24170f}
 :root,:root[data-theme=dark]{color-scheme:light}
@@ -29,13 +28,13 @@ h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-si
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{font:600 15px Inter,sans-serif;border-radius:12px;padding:10px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn[aria-pressed=true]{background:var(--crema);border-color:var(--crema);color:#21140d}
+.btn[aria-pressed=true]{background:var(--crema);border-color:var(--crema);color:var(--on)}
 .msg{font-size:14px;color:var(--mute);flex-basis:100%;margin:0}
 .filters{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;margin-top:12px}
 .lbl{font-size:13px;color:var(--mute);width:100%}
 select{font:16px Inter,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .chip{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer;min-height:40px}
-.chip[aria-pressed=true]{background:var(--crema);border-color:var(--crema);color:#21140d}
+.chip[aria-pressed=true]{background:var(--crema);border-color:var(--crema);color:var(--on)}
 .count{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;font-size:14px;color:var(--mute)}
 .linkbtn{background:none;border:0;color:var(--ink);text-decoration:underline;font:500 14px Inter,sans-serif;cursor:pointer;padding:6px}
 .list{display:grid;gap:10px}
@@ -69,6 +68,86 @@ footer{font-size:13px;color:var(--mute)}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;aspect-ratio:auto;height:min(80vw,440px)}}
 @media(max-width:600px){.maphint{display:none}}
 @media(prefers-reduced-motion:reduce){.pulse{display:none}}
+:root{--crema:#7b2232}
+/* === Styl skandynawski === */
+:root{--bg:light-dark(#f7f5f1,#121211);--ink:light-dark(#1c1c1a,#efece6);--mute:light-dark(#6f6c66,#a8a49c);--line:light-dark(#dedad2,#2c2b28);--panel:light-dark(#efece6,#1a1918);--on:#ffffff;--park:#2f7a52;--map:var(--crema)}
+body{font:16px/1.6 Inter,system-ui,sans-serif;letter-spacing:-.005em}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em;line-height:1.05}
+h1{font-size:clamp(42px,7vw,76px);font-weight:300}
+h2{font-size:clamp(28px,4vw,40px);font-weight:300}
+h3{font-size:22px}
+.band:first-of-type{padding-top:clamp(36px,7vw,88px)}
+.head{border-bottom:1px solid var(--line);padding-bottom:clamp(20px,3vw,32px);margin-bottom:8px}
+.head p{font-size:17px}
+.warn{border-left:2px solid var(--crema);font-size:13px}
+.mapbox{border-radius:0;background:var(--panel)}
+#map{background:light-dark(#ecebe7,#1f1f1d)}
+.leaflet-tile-pane{filter:grayscale(1) contrast(.92) brightness(1.04)}
+.leaflet-tooltip{font:500 13px Inter,sans-serif;border-radius:0;border:1px solid var(--line);box-shadow:none}
+.mapui button{border-radius:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:400}
+.btn{border-radius:0;font-weight:500;font-size:14px;letter-spacing:.02em;background:transparent;border:1px solid var(--ink);padding:10px 18px}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn[aria-pressed=true],.chip[aria-pressed=true]{background:var(--crema);border-color:var(--crema);color:var(--on)}
+.filters{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 0;gap:16px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute)}
+select{border-radius:0;background:transparent;border:0;border-bottom:1px solid var(--ink);padding-left:0}
+.chip{border-radius:0;background:transparent;font-size:13px;padding:7px 12px;min-height:36px}
+.count{border-top:1px solid var(--line);padding-top:14px;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.list{gap:0}
+.card{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:20px 4px 20px 0}
+.card:first-child{border-top:1px solid var(--ink)}
+.card.on{box-shadow:none;border-bottom-color:var(--line);padding-left:14px;border-left:3px solid var(--crema)}
+.card h3{font-size:24px}
+.meta{font-size:13px}
+.tag,.tag.a{background:none;border:1px solid var(--line);border-radius:0;font-size:11px;text-transform:uppercase;letter-spacing:.1em;padding:3px 8px;color:var(--mute)}
+.near{border-radius:0;background:var(--crema);color:var(--on)}
+.open{color:var(--park);font-weight:500}.closed{color:light-dark(#a3412f,#e0846f);font-weight:500}
+.more{border-top:1px solid var(--line)}
+.links a{color:var(--crema);text-underline-offset:3px}
+.empty{border-radius:0}
+.weekend{background:var(--panel);border-top:0}
+.idea{border-radius:0;border:0;background:var(--bg)}
+.idea svg{height:72px}
+.idea .btn{background:transparent}
+:root,:root[data-theme=dark]{color-scheme:light}
+/* === Ożywienie: kolor przewodni === */
+:root{--deep:color-mix(in srgb,var(--crema) 72%,#000);--tint:color-mix(in srgb,var(--crema) 7%,#f7f5f1);--tint2:color-mix(in srgb,var(--crema) 14%,#f7f5f1);--cream:#f7f5f1}
+header.band{background:var(--crema);color:var(--cream);position:relative;overflow:hidden;padding-block:clamp(48px,9vw,112px) clamp(36px,6vw,72px)!important}
+header.band::before,header.band::after{content:"";position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--cream) 22%,transparent);pointer-events:none}
+header.band::before{width:min(70vw,640px);aspect-ratio:1;right:-12vw;top:-30%}
+header.band::after{width:min(46vw,420px);aspect-ratio:1;right:-2vw;top:5%;border-width:22px;border-color:color-mix(in srgb,var(--cream) 7%,transparent)}
+header .head{border:0;position:relative;z-index:1}
+header h1{color:var(--cream)}
+header .head p{color:color-mix(in srgb,var(--cream) 82%,transparent)}
+header .warn{border-left-color:color-mix(in srgb,var(--cream) 55%,transparent);color:color-mix(in srgb,var(--cream) 78%,transparent)}
+main.band{padding-top:clamp(28px,4vw,48px)!important}
+.mapbox{background:var(--tint2);box-shadow:0 0 0 1px var(--line)}
+#map{background:var(--tint2)}
+.leaflet-tile-pane{opacity:.78}
+.btn.primary{background:var(--crema);border-color:var(--crema);color:var(--cream)}
+.btn{border-color:var(--crema);color:var(--crema)}
+.btn[aria-pressed=true],.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--cream)}
+.filters{background:var(--tint);border:0;padding:18px;margin-top:16px}
+.chip{background:var(--cream);border-color:color-mix(in srgb,var(--crema) 22%,var(--line))}
+.chip:hover,.btn:hover{border-color:var(--deep)}
+.lbl,.count{color:var(--crema)}
+.count{border-top:0}
+.card:first-child{border-top:2px solid var(--crema)}
+.card{transition:background .15s}
+.card:hover{background:var(--tint)}
+.card.on{background:var(--tint);border-left:4px solid var(--crema)}
+.card h3,.card .top>*:first-child{color:var(--deep)}
+.tag,.tag.a{background:var(--tint2);border:0;color:var(--deep)}
+.links a{color:var(--crema);font-weight:600}
+.weekend{background:var(--deep)!important;color:var(--cream)}
+.weekend h2{color:var(--cream)}
+.idea{background:var(--cream);color:#1c1c1a}
+.idea h3{color:var(--deep)}
+.idea .btn{border-color:var(--crema);color:var(--crema)}
+.idea .btn:hover{background:var(--crema);color:var(--cream)}
+footer.band{background:color-mix(in srgb,var(--crema) 45%,#000);color:color-mix(in srgb,var(--cream) 70%,transparent)}
+.leaflet-tooltip{color:var(--deep);font-weight:600}
+.idea svg{background:var(--crema)}
 </style></head><body>
 <header class="band"><div class="wrap head">
   <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej.</p></div>
