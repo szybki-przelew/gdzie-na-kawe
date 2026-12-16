@@ -199,7 +199,11 @@ footer.band{background:var(--ink);color:rgba(248,241,236,.7)}
 /* zdjęcia */
 header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18,.45) 45%,rgba(28,20,18,.05) 100%),url(img/pareosob-3.jpg) center 78%/cover no-repeat}
 @media(min-width:701px){header.band{align-items:flex-start;padding-top:clamp(36px,4vw,56px)!important}}
-@media(max-width:700px){header.band{background:linear-gradient(180deg,rgba(28,20,18,.25),rgba(28,20,18,.7)),url(img/pareosob-3.jpg) center 70%/cover no-repeat}}
+@media(max-width:700px){header.band{display:block;background:#f8f1ec!important;padding:0 0 26px!important;min-height:0}
+header.band::before{content:"";display:block!important;position:static;width:auto;height:58vh;aspect-ratio:auto;border:0;border-radius:0;background:url(img/tekla-ogrodek.jpg) center 40%/cover no-repeat}
+header.band .wrap.head{padding-inline:20px!important;margin:0!important}
+header.band h1{color:#34352a;margin-top:22px}header.band p{color:#34352a}
+header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
 .tags{clear:none}
 .card::after{content:"";display:block;clear:both}
 .idea .iph{height:clamp(200px,24vw,280px);aspect-ratio:auto}
