@@ -68,7 +68,7 @@ footer{font-size:13px;color:var(--mute)}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;aspect-ratio:auto;height:min(80vw,440px)}}
 @media(max-width:600px){.maphint{display:none}}
 @media(prefers-reduced-motion:reduce){.pulse{display:none}}
-.ph{display:none}.iph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.galw{display:none}.iph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 :root{--crema:#7b2232}
 /* === Styl skandynawski === */
 :root{--bg:light-dark(#f7f5f1,#121211);--ink:light-dark(#1c1c1a,#efece6);--mute:light-dark(#6f6c66,#a8a49c);--line:light-dark(#dedad2,#2c2b28);--panel:light-dark(#efece6,#1a1918);--on:#ffffff;--park:#2f7a52;--map:var(--crema)}
@@ -199,8 +199,6 @@ footer.band{background:var(--ink);color:rgba(248,241,236,.7)}
 /* zdjęcia */
 header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18,.45) 45%,rgba(28,20,18,.05) 100%),url(../../img/typika.jpg) center 72%/cover no-repeat}
 @media(max-width:700px){header.band{background:linear-gradient(180deg,rgba(28,20,18,.25),rgba(28,20,18,.7)),url(../../img/typika.jpg) center 70%/cover no-repeat}}
-.ph{display:block;float:right;width:108px;aspect-ratio:4/5;object-fit:cover;margin:4px 0 10px 16px}
-.card.on .ph{float:none;width:100%;aspect-ratio:3/2;margin:0 0 16px}
 .tags{clear:none}
 .card::after{content:"";display:block;clear:both}
 .idea .iph{height:clamp(200px,24vw,280px);aspect-ratio:auto}
@@ -208,8 +206,22 @@ header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18
 .card,#mapbox,#weekend{scroll-margin-top:84px}
 @media(max-width:860px){.mapbox{top:0}}
 /* większe zdjęcia, bez przycinania po kliknięciu */
-.card.on .ph{aspect-ratio:auto;height:auto}
-@media(max-width:700px){.ph{float:none;width:100%;aspect-ratio:4/5;margin:0 0 14px}.card.on .ph{aspect-ratio:auto}}
+/* galeria zdjęć */
+.galw{display:block;position:relative;float:right;width:108px;margin:4px 0 10px 16px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal::-webkit-scrollbar{display:none}
+.gal .ph{flex:0 0 100%;width:100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:start;display:block}
+.galw .gnav,.galw .dots{display:none}
+.card.on .galw{float:none;width:100%;margin:0 0 16px}
+.card.on .gal .ph{aspect-ratio:3/4}
+.card.on .galw.multi .gnav{display:flex}
+.card.on .galw.multi .dots{display:flex}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:rgba(248,241,236,.88);color:var(--ink);font:400 26px/1 Fraunces,serif;align-items:center;justify-content:center;cursor:pointer;padding:0 0 3px}
+.gnav.prev{left:10px}.gnav.next{right:10px}
+.dots{position:absolute;left:0;right:0;bottom:12px;justify-content:center;gap:7px;pointer-events:none}
+.dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.3)}
+.dots span.on{background:#fff}
+@media(max-width:700px){.galw{float:none;width:100%;margin:0 0 14px}.galw.multi .dots{display:flex}.gnav{display:none!important}}
 </style></head><body>
 <div class="topbar">Sprawdzone kawiarnie specialty w Warszawie · mały szybki przelew</div>
 <nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a></div></nav>
@@ -251,10 +263,19 @@ header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18
 const CAFES = await (await fetch("../../cafes.json", {cache:"no-cache"})).json();
 CAFES.forEach(c => { c.hours = c.hoursManual || c.hoursOsm; c.hoursSrc = c.hoursManual ? "ręcznie" + (c.hoursManualSrc ? ", " + c.hoursManualSrc : "") : (c.hoursOsm ? "OpenStreetMap, aktualizowane co tydzień" : null); });
 const IMG = (document.documentElement.dataset.base||"")+"img/";
+const pics = c => c.photos || (c.photo ? [c.photo] : []);
+const gal = c => { const ps = pics(c); if(!ps.length) return "";
+  const im = (p,k) => `<img class="ph" src="${IMG}${p}-m.jpg" srcset="${IMG}${p}-m.jpg 900w, ${IMG}${p}.jpg 1350w" sizes="(max-width:700px) 100vw, 520px" alt="${esc(c.name)}${ps.length>1?` – zdjęcie ${k+1} z ${ps.length}`:""}" loading="lazy" draggable="false">`;
+  return `<div class="galw${ps.length>1?" multi":""}"><div class="gal">${ps.map(im).join("")}</div>${ps.length>1?`<button class="gnav prev" aria-label="Poprzednie zdjęcie">‹</button><button class="gnav next" aria-label="Następne zdjęcie">›</button><div class="dots">${ps.map((_,k)=>`<span class="${k?"":"on"}"></span>`).join("")}</div>`:""}</div>`; };
+const wireGal = () => document.querySelectorAll(".galw.multi").forEach(w=>{ const g=w.querySelector(".gal"), d=[...w.querySelectorAll(".dots span")];
+  const idx=()=>Math.round(g.scrollLeft/g.clientWidth);
+  g.addEventListener("scroll",()=>{ const k=idx(); d.forEach((x,n)=>x.classList.toggle("on",n===k)); },{passive:true});
+  w.querySelector(".prev").onclick=e=>{ e.stopPropagation(); g.scrollBy({left:-g.clientWidth,behavior:"smooth"}); };
+  w.querySelector(".next").onclick=e=>{ e.stopPropagation(); g.scrollBy({left:g.clientWidth,behavior:"smooth"}); }; });
 const WEEKEND = [
   { title:"Żoliborz i Prochownia", cafe:"Kredki", also:"Błysk", photo:"kredki-4", when:"Żoliborz · spacer", text:"Kawa na wynos z Błysku albo chwila z książką w jasnych Kredkach, a potem spacer na Prochownię Żoliborz. Obie kawiarnie są kilka minut od parku." },
   { title:"Tekla pod drzewami", cafe:"Tekla", photo:"tekla-ogrodek", when:"Muranów · latem", text:"Przelew w ogródku pod wysokimi drzewami skweru, potem spacer do Ogrodu Krasińskich." },
-  { title:"Muszelka i Saska Kępa", cafe:"Muszelka", when:"Saska Kępa · po południu", text:"Kawa przy stoliku przed lokalem, a potem spacer uliczkami Saskiej Kępy. Rano w weekend tłoczno od śniadań." },
+  { title:"Muszelka i Saska Kępa", cafe:"Muszelka", photo:"muszelka-2", when:"Saska Kępa · po południu", text:"Kawa przy stoliku przed lokalem, a potem spacer uliczkami Saskiej Kępy. Rano w weekend tłoczno od śniadań." },
   { title:"Stare Bielany pod wiśniami", cafe:"Ministerstwo Kawy", photo:"ministerstwo-kawy-3", when:"Bielany · wiosną", text:"Kawa przy stoliku pod kwitnącymi wiśniami, potem spacer ulicą Płatniczą i okolicznymi uliczkami." }
 ];
 const TAGS = { spotkanie:"Spotkanie", randka:"Randka", ksiazka:"Kawa z książką", laptop:"Praca z laptopem", rower:"Na rower" };
@@ -393,7 +414,7 @@ function render(){
   if(st.me) v.sort((a,b)=>a.d-b.d);
   $("count").textContent=`Pokazuję ${v.length} z ${CAFES.length}`;
   $("list").innerHTML = v.length ? v.map(({c,d},i)=>{ const h=todayInfo(c);
-    return `<article class="card${c.id===st.sel?" on":""}${c.photo?" hasph":""}" data-id="${c.id}">${c.photo?`<img class="ph" src="${IMG}${c.photo}-m.jpg" srcset="${IMG}${c.photo}-m.jpg 900w, ${IMG}${c.photo}.jpg 1350w" sizes="(max-width:700px) 100vw, 520px" alt="${esc(c.name)}" loading="lazy">`:""}
+    return `<article class="card${c.id===st.sel?" on":""}${pics(c).length?" hasph":""}" data-id="${c.id}">${gal(c)}
       <div class="top"><h3>${esc(c.name)}${st.me&&i===0?'<span class="near">najbliżej</span>':""}</h3>${d!=null?`<span class="dist">${fmtKm(d)}</span>`:""}</div>
       <div class="meta">${esc(c.district)} · ${esc(c.address.replace(/\s*\(.*\)/,""))}${h?` · <span class="${h.open?"open":h.open===false?"closed":""}">${esc(h.text)}</span>`:""}</div>
       <p>${esc(c.note)}</p>
@@ -402,7 +423,7 @@ function render(){
       ${c.id===st.sel?"":`<span class="small">Kliknij, żeby zobaczyć szczegóły</span>`}
     </article>`;}).join("")
     : `<div class="empty">Żadna kawiarnia nie spełnia wszystkich filtrów naraz. Odznacz któryś albo wyczyść filtry.</div>`;
-  document.querySelectorAll(".card").forEach(el=>el.onclick=e=>{ if(!e.target.closest("a")) select(+el.dataset.id,false); });
+  document.querySelectorAll(".card").forEach(el=>el.onclick=e=>{ if(!e.target.closest("a")&&!e.target.closest(".gnav")&&!(el.classList.contains("on")&&e.target.closest(".galw"))) select(+el.dataset.id,false); }); wireGal();
   draw();
 }
 $("always").textContent = `Prawie wszędzie zamawiam ${DEFAULT_ORDER}, więc pewniaka pokazuję tylko tam, gdzie biorę coś innego.`;
