@@ -260,7 +260,8 @@ header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18
 <script src="../../vendor/leaflet/leaflet.js"></script>
 <script>
 (async () => {
-const CAFES = await (await fetch("../../cafes.json", {cache:"no-cache"})).json();
+const ALL_CAFES = await (await fetch("../../cafes.json", {cache:"no-cache"})).json();
+const CAFES = ALL_CAFES.filter(c=>!c.hidden);
 CAFES.forEach(c => { c.hours = c.hoursManual || c.hoursOsm; c.hoursSrc = c.hoursManual ? "ręcznie" + (c.hoursManualSrc ? ", " + c.hoursManualSrc : "") : (c.hoursOsm ? "OpenStreetMap, aktualizowane co tydzień" : null); });
 const IMG = (document.documentElement.dataset.base||"")+"img/";
 const pics = c => c.photos || (c.photo ? [c.photo] : []);
@@ -273,7 +274,7 @@ const wireGal = () => document.querySelectorAll(".galw.multi").forEach(w=>{ cons
   w.querySelector(".prev").onclick=e=>{ e.stopPropagation(); g.scrollBy({left:-g.clientWidth,behavior:"smooth"}); };
   w.querySelector(".next").onclick=e=>{ e.stopPropagation(); g.scrollBy({left:g.clientWidth,behavior:"smooth"}); }; });
 const WEEKEND = [
-  { title:"Żoliborz i Prochownia", cafe:"Kredki", also:"Błysk", photo:"kredki-4", when:"Żoliborz · spacer", text:"Kawa na wynos z Błysku albo chwila z książką w jasnych Kredkach, a potem spacer na Prochownię Żoliborz. Obie kawiarnie są kilka minut od parku." },
+  { title:"Żoliborz i Prochownia", cafe:"Kredki", also:"Błysk", photo:"kredki-4", textSolo:"Chwila z książką w jasnych Kredkach, a potem spacer na Prochownię Żoliborz, kilka minut od kawiarni.", when:"Żoliborz · spacer", text:"Kawa na wynos z Błysku albo chwila z książką w jasnych Kredkach, a potem spacer na Prochownię Żoliborz. Obie kawiarnie są kilka minut od parku." },
   { title:"Tekla pod drzewami", cafe:"Tekla", photo:"tekla-ogrodek", when:"Muranów · latem", text:"Przelew w ogródku pod wysokimi drzewami skweru, potem spacer do Ogrodu Krasińskich." },
   { title:"Muszelka i Saska Kępa", cafe:"Muszelka", photo:"muszelka-2", when:"Saska Kępa · po południu", text:"Kawa przy stoliku przed lokalem, a potem spacer uliczkami Saskiej Kępy. Rano w weekend tłoczno od śniadań." },
   { title:"Muas i Morskie Oko", cafe:"Muas", photo:"muas", when:"Dolny Mokotów · spacer", text:"Przelew w kawiarni przy pracowni ceramicznej, chwila przy półkach z ceramiką, a potem spacer po Parku Morskie Oko." },
@@ -396,7 +397,7 @@ $("geo").onclick=()=>{
     ()=>say("Tutaj lokalizacja jest niedostępna. Kliknij na mapie, gdzie jesteś, a posortuję listę."),{timeout:8000,maximumAge:60000});
   }catch(e){ say("Lokalizacja niedostępna. Kliknij na mapie, gdzie jesteś."); }
 };
-function select(id,scroll){ st.sel = st.sel===id && !scroll ? null : id; render(); if(st.sel!=null && !scroll){ const c=CAFES[st.sel]; map.panTo([c.lat,c.lng]); }
+function select(id,scroll){ st.sel = st.sel===id && !scroll ? null : id; render(); if(st.sel!=null && !scroll){ const c=CAFES.find(x=>x.id===st.sel); map.panTo([c.lat,c.lng]); }
   if(scroll){ const el=document.querySelector(`.card[data-id="${id}"]`); el&&el.scrollIntoView({block:"nearest",behavior:"smooth"}); } }
 
 function details(c){
@@ -437,7 +438,7 @@ function mini(c){ return `<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMi
   <circle cx="270" cy="48" r="34" fill="var(--park)" opacity=".55"/>
   <path d="M120 60 C170 30, 210 70, 262 46" fill="none" stroke="#f3ebe4" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
   <circle cx="120" cy="60" r="9" fill="var(--crema)" stroke="var(--map)" stroke-width="2"/></svg>`; }
-const ideas=WEEKEND.filter(w=>CAFES.some(c=>c.name===w.cafe));
+const ideas=WEEKEND.filter(w=>CAFES.some(c=>c.name===w.cafe)).map(w=>w.also&&!CAFES.some(c=>c.name===w.also)?{...w,also:null,text:w.textSolo||w.text}:w);
 $("weekend").innerHTML=ideas.map(w=>`<article class="idea">${w.photo?`<img class="iph" src="${IMG}${w.photo}-m.jpg" alt="" loading="lazy">`:mini()}<div class="in"><h3>${esc(w.title)}</h3><div class="when">${esc(w.when)}</div><p>${esc(w.text)}</p><div class="row" style="margin-top:auto"><button class="btn" data-show="${esc(w.cafe)}">${w.also?esc(w.cafe):"Pokaż na mapie"}</button>${w.also?`<button class="btn" data-show="${esc(w.also)}">${esc(w.also)}</button>`:""}</div></div></article>`).join("");
 document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{ const c=CAFES.find(x=>x.name===b.dataset.show);
   Object.assign(st,{district:"",sun:false,now:false}); st.tags.clear(); st.attrs.clear(); $("district").value="";
