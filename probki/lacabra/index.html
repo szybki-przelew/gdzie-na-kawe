@@ -2,7 +2,7 @@
 <html lang="pl" data-base="../../"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gdzie na kawę</title>
-<meta name="claude:search" content="Osobisty przewodnik po sprawdzonych kawiarniach specialty w Warszawie. Mapa z kropkami kawiarni, filtry po dzielnicy, okazji (spotkanie, randka, książka, laptop, rower) i udogodnieniach, przycisk najbliższej kawiarni, tryb ładnej pogody z ogródkami i filtr otwarte teraz. Na dole pomysły na weekendową kawę ze spacerem.">
+<meta name="claude:search" content="Osobisty przewodnik po sprawdzonych kawiarniach specialty w Warszawie. Mapa z kropkami kawiarni, filtry po dzielnicy, okazji (spotkanie, randka, książka, laptop) i udogodnieniach, przycisk najbliższej kawiarni, tryb ładnej pogody z ogródkami i filtr otwarte teraz. Na dole pomysły na weekendową kawę ze spacerem.">
 <link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
 <style>
@@ -287,7 +287,7 @@ const WEEKEND = [
   { title:"Fawory na ogródku", cafe:"Fawory", photo:"fawory", when:"Żoliborz · latem", text:"Latem kawa w dużym ogródku w cieniu ogromnego drzewa, potem spacer po okolicy placu Inwalidów." },
   { title:"Stare Bielany pod wiśniami", cafe:"Ministerstwo Kawy", photo:"ministerstwo-kawy-3", when:"Bielany · wiosną", text:"Kawa przy stoliku pod kwitnącymi wiśniami, potem spacer ulicą Płatniczą i okolicznymi uliczkami." }
 ];
-const TAGS = { spotkanie:"Spotkanie", randka:"Randka", ksiazka:"Kawa z książką", laptop:"Praca z laptopem", rower:"Na rower" };
+const TAGS = { spotkanie:"Spotkanie", randka:"Randka", ksiazka:"Kawa z książką", laptop:"Praca z laptopem" };
 const hasPark = c => c.park && !/^brak/i.test(c.park);
 const ATTRS = {
   duzo:["Dużo miejsca", c=>c.space==="dużo"], kameralnie:["Kameralnie", c=>c.space==="mało"||c.space==="średnio"],
