@@ -261,7 +261,7 @@ header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18
 <script>
 (async () => {
 const ALL_CAFES = await (await fetch("../../cafes.json", {cache:"no-cache"})).json();
-const CAFES = ALL_CAFES.filter(c=>!c.hidden);
+const CAFES = ALL_CAFES.filter(c=>!c.hidden).sort((a,b)=>a.name.localeCompare(b.name,"pl"));
 CAFES.forEach(c => { c.hours = c.hoursManual || c.hoursOsm; c.hoursSrc = c.hoursManual ? "ręcznie" + (c.hoursManualSrc ? ", " + c.hoursManualSrc : "") : (c.hoursOsm ? "OpenStreetMap, aktualizowane co tydzień" : null); });
 const IMG = (document.documentElement.dataset.base||"")+"img/";
 const pics = c => c.photos || (c.photo ? [c.photo] : []);
