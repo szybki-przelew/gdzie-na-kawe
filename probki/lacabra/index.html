@@ -276,6 +276,9 @@ const WEEKEND = [
   { title:"Żoliborz i Prochownia", cafe:"Kredki", also:"Błysk", photo:"kredki-4", when:"Żoliborz · spacer", text:"Kawa na wynos z Błysku albo chwila z książką w jasnych Kredkach, a potem spacer na Prochownię Żoliborz. Obie kawiarnie są kilka minut od parku." },
   { title:"Tekla pod drzewami", cafe:"Tekla", photo:"tekla-ogrodek", when:"Muranów · latem", text:"Przelew w ogródku pod wysokimi drzewami skweru, potem spacer do Ogrodu Krasińskich." },
   { title:"Muszelka i Saska Kępa", cafe:"Muszelka", photo:"muszelka-2", when:"Saska Kępa · po południu", text:"Kawa przy stoliku przed lokalem, a potem spacer uliczkami Saskiej Kępy. Rano w weekend tłoczno od śniadań." },
+  { title:"Muas i Morskie Oko", cafe:"Muas", photo:"muas", when:"Dolny Mokotów · spacer", text:"Przelew w kawiarni przy pracowni ceramicznej, chwila przy półkach z ceramiką, a potem spacer po Parku Morskie Oko." },
+  { title:"Tamka i Powiśle", cafe:"Stor", photo:"stor-tamka", when:"Powiśle · na wynos", text:"Kawa na wynos ze Storu na Tamce i spacer uliczkami Powiśla." },
+  { title:"Fawory pod wielkim drzewem", cafe:"Fawory", photo:"fawory", when:"Żoliborz · latem", text:"Latem kawa w dużym ogródku w cieniu ogromnego drzewa, potem spacer po okolicy placu Inwalidów." },
   { title:"Stare Bielany pod wiśniami", cafe:"Ministerstwo Kawy", photo:"ministerstwo-kawy-3", when:"Bielany · wiosną", text:"Kawa przy stoliku pod kwitnącymi wiśniami, potem spacer ulicą Płatniczą i okolicznymi uliczkami." }
 ];
 const TAGS = { spotkanie:"Spotkanie", randka:"Randka", ksiazka:"Kawa z książką", laptop:"Praca z laptopem", rower:"Na rower" };
@@ -304,7 +307,7 @@ function parseHours(s){
   const week = Array.from({length:7},()=>null);
   for (let part of s.split(";")) {
     part = part.trim().toLowerCase(); if(!part) continue;
-    const m = part.match(/^([a-ząćęłńóśźż,\- ]*?)\s*(nieczynne|off|closed|(\d{1,2})(?::(\d\d))?\s*-\s*(\d{1,2})(?::(\d\d))?)$/);
+    const m = part.match(/^([a-ząćęłńóśźż,\- ]*?)\s*(nieczynne|off|closed|(\d{1,2})(?::(\d\d))?\s*(?:-\s*(\d{1,2})(?::(\d\d))?|\+))$/);
     if(!m) continue;
     let days = [];
     if(!m[1].trim()) days=[0,1,2,3,4,5,6];
@@ -313,7 +316,7 @@ function parseHours(s){
       if(ia==null||ib==null) continue;
       for(let d=ia; ; d=(d+1)%7){ days.push(d); if(d===ib) break; }
     }
-    const val = m[3]==null ? false : [ +m[3]*60+(+m[4]||0), +m[5]*60+(+m[6]||0) ];
+    const val = m[3]==null ? false : [ +m[3]*60+(+m[4]||0), m[5]==null ? null : +m[5]*60+(+m[6]||0) ];
     days.forEach(d=>week[d]=val);
   }
   return week;
@@ -324,6 +327,7 @@ function todayInfo(c){
   const n = new Date(), d = (n.getDay()+6)%7, t = n.getHours()*60+n.getMinutes(), v = w[d];
   if(v===null) return { open:null, text:"brak godzin na dziś" };
   if(v===false) return { open:false, text:"dziś nieczynne" };
+  if(v[1]==null) return { open:null, text:"dziś od "+fmtT(v[0]) };
   const open = t>=v[0] && t<v[1];
   return { open, text:(open?"otwarte do ":"dziś ")+(open?fmtT(v[1]):fmtT(v[0])+"–"+fmtT(v[1])) };
 }
@@ -332,7 +336,7 @@ function weekText(c){
   const out=[]; let i=0;
   while(i<7){ let j=i; while(j<6 && JSON.stringify(w[j+1])===JSON.stringify(w[i])) j++;
     const v=w[i]; const lab = i===j?DN[i]:DN[i]+"–"+DN[j];
-    if(v!==null) out.push(lab+" "+(v===false?"nieczynne":fmtT(v[0])+"–"+fmtT(v[1])));
+    if(v!==null) out.push(lab+" "+(v===false?"nieczynne":v[1]==null?"od "+fmtT(v[0]):fmtT(v[0])+"–"+fmtT(v[1])));
     i=j+1; }
   return out.join(", ");
 }
