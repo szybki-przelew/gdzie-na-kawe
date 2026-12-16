@@ -159,7 +159,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:300;color:var(--ink)}
 .nav .links2{display:flex;gap:clamp(14px,2.4vw,30px)}
 .nav .links2 a{font-family:Fraunces,Georgia,serif;font-size:18px;color:var(--ink);text-decoration:none}
 .nav .links2 a:hover{color:var(--crema)}
-@media(max-width:600px){.nav .links2 a:not(:first-child){display:none}}
+@media(max-width:600px){.nav .links2 a[href="#weekend"]{display:none}}
 header.band{background:linear-gradient(100deg,color-mix(in srgb,var(--crema) 92%,#000) 0%,var(--crema) 55%,color-mix(in srgb,var(--crema) 70%,#c98a5a) 100%);min-height:clamp(320px,46vw,520px);display:flex;align-items:center}
 header.band::before,header.band::after{display:none}
 header .head{width:100%}
@@ -227,9 +227,19 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
 .dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.3)}
 .dots span.on{background:#fff}
 @media(max-width:700px){.galw{float:none;width:100%;margin:0 0 14px}.galw.multi .dots{display:flex}.gnav{display:none!important}}
+
+.omnie{background:var(--bg);padding:clamp(48px,8vw,96px) 0;border-top:1px solid var(--line)}
+.omnie-in{display:flex;gap:clamp(24px,5vw,64px);align-items:flex-start;max-width:900px}
+.omnie .ludzik{flex:0 0 auto;width:clamp(96px,14vw,150px);color:#7b2232;background:#efe4dc;border-radius:50%;padding:18px}
+.omnie .kicker{font:500 12px/1 Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7b2232;margin:0 0 10px}
+.omnie h2{margin:0 0 14px}.omnie p{max-width:60ch}
+@media(max-width:700px){.omnie-in{flex-direction:column;align-items:center;text-align:left}}
+#omnie{scroll-margin-top:84px}
+.nav .links2 a{white-space:nowrap}
+@media(max-width:600px){.nav .logo{font-size:15px;letter-spacing:.16em;white-space:nowrap}.nav .links2{gap:16px}.omnie-in{padding-inline:20px}}
 </style></head><body>
 <div class="topbar">Sprawdzone kawiarnie specialty w Warszawie · mały szybki przelew</div>
-<nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a></div></nav>
+<nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a><a href="#omnie">O mnie</a></div></nav>
 <header class="band"><div class="wrap head">
   <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej.</p></div>
   <p class="warn">Wszystkie zdjęcia na tej stronie zostały zrobione przeze mnie, a opisy to wnioski z moich wizyt w kawiarniach. Daj znać, jeśli powinienem odwiedzić miejsce, którego jeszcze tu nie ma!</p>
@@ -260,6 +270,15 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
 <section class="band weekend"><div class="wrap">
   <h2>Pomysły na kawę w weekend</h2>
   <div class="wk" id="weekend"></div>
+</div></section>
+<section class="omnie" id="omnie"><div class="wrap omnie-in">
+  <svg class="ludzik" viewBox="0 0 120 160" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="34" r="20"/><path d="M52 32h.01M68 32h.01"/><path d="M53 42q7 6 14 0"/><path d="M60 54v50M60 66l-26 18M60 66l24 10"/><path d="M84 76v-10h14v12a7 7 0 0 1-14 0"/><path d="M98 70h4a4 4 0 0 1 0 8h-4"/><path d="M60 104l-18 40M60 104l18 40"/></svg>
+  <div>
+    <p class="kicker">O mnie</p>
+    <h2>Cześć, tu Bartek</h2>
+    <p>[Szkic do podmiany] Po pracy jeżdżę na rowerze szosowym i szukam w Warszawie miejsc z naprawdę dobrą kawą. Prawie zawsze zamawiam mały szybki przelew, więc to po nim najczęściej oceniam kawiarnie.</p>
+    <p>Do przewodnika trafiają tylko miejsca, w których byłem sam i do których chętnie wracam. Opisy i zdjęcia są moje, a przewodnik rośnie razem z kolejnymi wizytami. Jeśli znasz kawiarnię, którą powinienem odwiedzić, daj mi znać.</p>
+  </div>
 </div></section>
 <footer class="band"><div class="wrap">Godziny: OpenStreetMap, a gdzie ich brak, strony kawiarni. Mapa © autorzy OpenStreetMap.</div></footer>
 <script src="../../vendor/leaflet/leaflet.js"></script>
