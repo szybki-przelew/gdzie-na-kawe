@@ -207,6 +207,9 @@ header.band{background:linear-gradient(90deg,rgba(28,20,18,.72) 0%,rgba(28,20,18
 .mapbox{top:84px}
 .card,#mapbox,#weekend{scroll-margin-top:84px}
 @media(max-width:860px){.mapbox{top:0}}
+/* większe zdjęcia, bez przycinania po kliknięciu */
+.card.on .ph{aspect-ratio:auto;height:auto}
+@media(max-width:700px){.ph{float:none;width:100%;aspect-ratio:4/5;margin:0 0 14px}.card.on .ph{aspect-ratio:auto}}
 </style></head><body>
 <div class="topbar">Sprawdzone kawiarnie specialty w Warszawie · mały szybki przelew</div>
 <nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a></div></nav>
@@ -258,7 +261,7 @@ const TAGS = { spotkanie:"Spotkanie", randka:"Randka", ksiazka:"Kawa z książk�
 const hasPark = c => c.park && !/^brak/i.test(c.park);
 const ATTRS = {
   duzo:["Dużo miejsca", c=>c.space==="dużo"], kameralnie:["Kameralnie", c=>c.space==="mało"||c.space==="średnio"],
-  ogrodek:["Ogródek", c=>c.garden==="tak"], park:["Park obok", hasPark], gniazdka:["Gniazdka", c=>c.plugs==="tak"],
+  ogrodek:["Ogródek", c=>c.garden==="tak"], park:["Park obok", hasPark],
   wk:["Laptop w weekend", c=>c.laptopWk==="tak"], alt:["Przelewy i alternatywy", c=>c.alt==="tak"],
   psy:["Z psem", c=>c.dogs==="tak"], schody:["Bez schodów", c=>c.steps==="tak"]
 };
@@ -379,8 +382,7 @@ function details(c){
   if(c.park) rows.push(["Park",c.park]);
   if(c.steps) rows.push(["Wejście",c.steps==="tak"?"bez schodów":c.steps==="mały stopień"?"mały stopień":"są schody"]);
   if(c.hours) rows.push(["Godziny",weekText(c)||c.hours]);
-  if(c.visit) rows.push(["Ostatnia wizyta",c.visit]);
-  return `<div class="more">${c.trivia?`<p>${esc(c.trivia)}</p>`:""}<dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+  return `<div class="more"><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
     <div class="links">${c.maps?`<a href="${esc(c.maps)}" target="_blank" rel="noopener">Google Maps</a>`:""}${c.web?`<a href="${esc(c.web)}" target="_blank" rel="noopener">Instagram / www</a>`:""}</div>
     ${c.hours?`<p class="small" style="margin-top:8px">Godziny: ${esc(c.hoursSrc||"")}. Przed wyjściem sprawdź profil kawiarni.</p>`:`<p class="small" style="margin-top:8px">Nie znam godzin tej kawiarni. Sprawdź jej profil.</p>`}</div>`;
 }
@@ -391,7 +393,7 @@ function render(){
   if(st.me) v.sort((a,b)=>a.d-b.d);
   $("count").textContent=`Pokazuję ${v.length} z ${CAFES.length}`;
   $("list").innerHTML = v.length ? v.map(({c,d},i)=>{ const h=todayInfo(c);
-    return `<article class="card${c.id===st.sel?" on":""}${c.photo?" hasph":""}" data-id="${c.id}">${c.photo?`<img class="ph" src="${IMG}${c.photo}-m.jpg" alt="" loading="lazy">`:""}
+    return `<article class="card${c.id===st.sel?" on":""}${c.photo?" hasph":""}" data-id="${c.id}">${c.photo?`<img class="ph" src="${IMG}${c.photo}-m.jpg" srcset="${IMG}${c.photo}-m.jpg 900w, ${IMG}${c.photo}.jpg 1350w" sizes="(max-width:700px) 100vw, 520px" alt="${esc(c.name)}" loading="lazy">`:""}
       <div class="top"><h3>${esc(c.name)}${st.me&&i===0?'<span class="near">najbliżej</span>':""}</h3>${d!=null?`<span class="dist">${fmtKm(d)}</span>`:""}</div>
       <div class="meta">${esc(c.district)} · ${esc(c.address.replace(/\s*\(.*\)/,""))}${h?` · <span class="${h.open?"open":h.open===false?"closed":""}">${esc(h.text)}</span>`:""}</div>
       <p>${esc(c.note)}</p>
