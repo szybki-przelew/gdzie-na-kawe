@@ -311,8 +311,8 @@ const hasPark = c => c.park && !/^brak/i.test(c.park);
 const ATTRS = {
   duzo:["Dużo miejsca", c=>c.space==="dużo"], kameralnie:["Kameralnie", c=>c.space==="mało"||c.space==="średnio"],
   ogrodek:["Ogródek", c=>c.garden==="tak"], park:["Park obok", hasPark],
-  wk:["Laptop w weekend", c=>c.laptopWk==="tak"], alt:["Przelewy i alternatywy", c=>c.alt==="tak"],
-  psy:["Z psem", c=>c.dogs==="tak"], schody:["Bez schodów", c=>c.steps==="tak"]
+  wk:["Laptop w weekend", c=>c.laptopWk==="tak"],
+  schody:["Bez schodów", c=>c.steps==="tak"]
 };
 const DEFAULT_ORDER = "mały szybki przelew";
 const DISTRICTS = [["Śródmieście",52.229,21.012],["Wola",52.236,20.962],["Ochota",52.212,20.972],["Mokotów",52.190,21.030],["Żoliborz",52.268,20.982],["Bielany",52.292,20.935],["Bemowo",52.252,20.905],["Praga-Płd.",52.236,21.090],["Praga-Płn.",52.259,21.038],["Targówek",52.285,21.055],["Ursynów",52.142,21.040],["Wilanów",52.160,21.092]];
