@@ -262,6 +262,7 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
 .maph{display:block;order:4;margin:44px 0 16px}
 .mapbox{order:5;height:min(100vw,440px)}
 }
+.msg a{color:#7b2232;font-weight:600}
 </style></head><body>
 <div class="topbar">Sprawdzone kawiarnie specialty w Warszawie · mały szybki przelew</div>
 <nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a><a href="#omnie">O mnie</a></div></nav>
@@ -388,7 +389,9 @@ function showMap(on){
 $("mapbtn").onclick=()=>showMap(!$("main").classList.contains("mapon"));
 $("filbtn").onclick=()=>$("filbtn").setAttribute("aria-expanded",$("main").classList.toggle("filon"));
 document.querySelectorAll('a[href="#mapbox"]').forEach(a=>a.addEventListener("click",()=>showMap(true)));
-function pickOnMap(why){ picking=true; showMap(true); say(why+(phone()?" Otwórz „Mapa” u góry strony i dotknij miejsca, w którym jesteś.":" Kliknij na mapie, gdzie jesteś, a posortuję listę.")); }
+function pickOnMap(){ picking=true; showMap(true);
+  say("Nie sprawdzam Twojej lokalizacji – gdy wskażesz na mapie miejsce, gdzie jesteś, posortuję listę i wskażę najbliższe kawiarnie!");
+  if(phone()){ const a=document.createElement("a"); a.href="#mapbox"; a.textContent="Przejdź do mapy"; $("msg").append(" ",a); } }
 // na telefonie zwykłe dotknięcie mapy nie zmienia kolejności listy, dopóki ktoś nie szuka najbliższej kawiarni
 map.on("click",e=>{ if(phone() && !picking) return;
   st.me={lat:e.latlng.lat,lng:e.latlng.lng}; say("Ustawiłem punkt startowy. Lista jest posortowana od najbliższej."); render();
@@ -409,12 +412,12 @@ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ const set=b.datase
 $("reset").onclick=()=>{ st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value=""; say(""); render(); };
 function say(t){ const m=$("msg"); m.textContent=t; m.hidden=!t; }
 $("geo").onclick=()=>{
-  if(!navigator.geolocation){ pickOnMap("Ta przeglądarka nie podaje lokalizacji."); return; }
+  if(!navigator.geolocation){ pickOnMap(); return; }
   say("Pobieram lokalizację…");
   try{ navigator.geolocation.getCurrentPosition(
     p=>{ st.me={lat:p.coords.latitude,lng:p.coords.longitude}; say("Mam Twoją lokalizację. Najbliższa kawiarnia jest na górze listy."); render(); map.setView([st.me.lat,st.me.lng],14); },
-    ()=>pickOnMap("Lokalizacja jest niedostępna."),{timeout:8000,maximumAge:60000});
-  }catch(e){ pickOnMap("Lokalizacja jest niedostępna."); }
+    ()=>pickOnMap(),{timeout:8000,maximumAge:60000});
+  }catch(e){ pickOnMap(); }
 };
 function select(id,scroll){ st.sel = st.sel===id && !scroll ? null : id; render(); if(st.sel!=null && !scroll){ const c=CAFES.find(x=>x.id===st.sel); map.panTo([c.lat,c.lng]); }
   if(scroll){ const el=document.querySelector(`.card[data-id="${id}"]`); el&&el.scrollIntoView({block:"start",behavior:"smooth"}); } }
