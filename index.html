@@ -2,7 +2,7 @@
 <html lang="pl" data-base=""><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gdzie na kawę</title>
-<meta name="claude:search" content="Osobisty przewodnik po sprawdzonych kawiarniach specialty w Warszawie. Mapa z kropkami kawiarni, filtry po dzielnicy, okazji (spotkanie, randka, książka, laptop) i udogodnieniach, przycisk najbliższej kawiarni, tryb ładnej pogody z ogródkami i filtr otwarte teraz. Na dole pomysły na weekendową kawę ze spacerem.">
+<meta name="claude:search" content="Osobisty przewodnik po sprawdzonych kawiarniach specialty w Warszawie. Mapa z kropkami kawiarni, filtry po dzielnicy, okazji (spotkanie, randka, książka, laptop) i udogodnieniach oraz przycisk najbliższej kawiarni. Na dole pomysły na weekendową kawę ze spacerem.">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
@@ -48,7 +48,7 @@ select{font:16px Inter,sans-serif;padding:9px 12px;border-radius:10px;border:1px
 .tag{font-size:13px;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--crema) 24%,transparent)}
 .tag.a{background:color-mix(in srgb,var(--park) 20%,transparent)}
 .near{font-size:12px;font-weight:600;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:3px}
-.open{font-weight:600;color:var(--park)}.closed{font-weight:600;color:#c0503a}
+
 .more{display:none;font-size:14px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .card.on .more{display:block}
 .more dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0 0 10px}
@@ -237,12 +237,13 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
 #omnie{scroll-margin-top:84px}
 .nav .links2 a{white-space:nowrap}
 @media(max-width:600px){.nav .logo{font-size:15px;letter-spacing:.16em;white-space:nowrap}.nav .links2{gap:16px}.omnie-in{padding-inline:20px}}
+@media(min-width:701px){header.band .head{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:18px}}
 </style></head><body>
 <div class="topbar">Sprawdzone kawiarnie specialty w Warszawie · mały szybki przelew</div>
 <nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a><a href="#omnie">O mnie</a></div></nav>
 <header class="band"><div class="wrap head">
   <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej.</p></div>
-  <p class="warn">Wszystkie zdjęcia na tej stronie zostały zrobione przeze mnie, a opisy to wnioski z moich wizyt w kawiarniach. Daj znać, jeśli powinienem odwiedzić miejsce, którego jeszcze tu nie ma!</p>
+  <p class="warn">Zdjęcia i opisy są moje, z własnych wizyt.</p>
 </div></header>
 <main class="band" style="padding-top:8px"><div class="wrap main">
   <div class="mapbox" id="mapbox">
@@ -253,8 +254,6 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
   <section>
     <div class="row">
       <button class="btn primary" id="geo">Najbliższa mnie</button>
-      <button class="btn" id="sun" aria-pressed="false">Ładna pogoda</button>
-      <button class="btn" id="now" aria-pressed="false">Otwarte teraz</button>
       <p class="msg" id="msg" hidden></p>
     </div>
     <div class="filters">
@@ -276,17 +275,16 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
   <div>
     <p class="kicker">O mnie</p>
     <h2>Cześć, tu Bartek</h2>
-    <p>[Szkic do podmiany] Po pracy jeżdżę na rowerze szosowym i szukam w Warszawie miejsc z naprawdę dobrą kawą. Prawie zawsze zamawiam mały szybki przelew, więc to po nim najczęściej oceniam kawiarnie.</p>
-    <p>Do przewodnika trafiają tylko miejsca, w których byłem sam i do których chętnie wracam. Opisy i zdjęcia są moje, a przewodnik rośnie razem z kolejnymi wizytami. Jeśli znasz kawiarnię, którą powinienem odwiedzić, daj mi znać.</p>
+    <p>Po pracy jeżdżę na rowerze szosowym i szukam w Warszawie miejsc z naprawdę dobrą kawą. Prawie zawsze zamawiam mały szybki przelew, więc to po nim najczęściej oceniam kawiarnie.</p>
+    <p>Do przewodnika trafiają tylko miejsca, w których byłem sam i do których chętnie wracam. Przewodnik rośnie razem z kolejnymi wizytami.</p>
   </div>
 </div></section>
-<footer class="band"><div class="wrap">Godziny: OpenStreetMap, a gdzie ich brak, strony kawiarni. Mapa © autorzy OpenStreetMap.</div></footer>
+<footer class="band"><div class="wrap">Mapa © autorzy OpenStreetMap.</div></footer>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
 (async () => {
 const ALL_CAFES = await (await fetch("cafes.json", {cache:"no-cache"})).json();
 const CAFES = ALL_CAFES.filter(c=>!c.hidden).sort((a,b)=>a.name.localeCompare(b.name,"pl"));
-CAFES.forEach(c => { c.hours = c.hoursManual || c.hoursOsm; c.hoursSrc = c.hoursManual ? "ręcznie" + (c.hoursManualSrc ? ", " + c.hoursManualSrc : "") : (c.hoursOsm ? "OpenStreetMap, aktualizowane co tydzień" : null); });
 const IMG = (document.documentElement.dataset.base||"")+"img/";
 const pics = c => c.photos || (c.photo ? [c.photo] : []);
 const gal = c => { const ps = pics(c); if(!ps.length) return "";
@@ -322,49 +320,7 @@ const PARKS = [[52.2712,20.9815,.0028],[52.2125,20.9970,.006],[52.2430,21.0505,.
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 const baseD = d => d.replace(/\s*\(.*\)/,"");
-const st = { district:"", tags:new Set(), attrs:new Set(), sun:false, now:false, sel:null, me:null, z:1 };
-
-// ---- godziny otwarcia ----
-const DAY = {mo:0,tu:1,we:2,th:3,fr:4,sa:5,su:6,pn:0,wt:1,sr:2,śr:2,cz:3,pt:4,sb:5,nd:6};
-const DN = ["pon.","wt.","śr.","czw.","pt.","sob.","niedz."];
-function parseHours(s){
-  if(!s) return null;
-  const week = Array.from({length:7},()=>null);
-  for (let part of s.split(";")) {
-    part = part.trim().toLowerCase(); if(!part) continue;
-    const m = part.match(/^([a-ząćęłńóśźż,\- ]*?)\s*(nieczynne|off|closed|(\d{1,2})(?::(\d\d))?\s*(?:-\s*(\d{1,2})(?::(\d\d))?|\+))$/);
-    if(!m) continue;
-    let days = [];
-    if(!m[1].trim()) days=[0,1,2,3,4,5,6];
-    else for (const seg of m[1].replace(/\s/g,"").split(",")) {
-      const [a,b] = seg.split("-"); const ia=DAY[a], ib=b?DAY[b]:ia;
-      if(ia==null||ib==null) continue;
-      for(let d=ia; ; d=(d+1)%7){ days.push(d); if(d===ib) break; }
-    }
-    const val = m[3]==null ? false : [ +m[3]*60+(+m[4]||0), m[5]==null ? null : +m[5]*60+(+m[6]||0) ];
-    days.forEach(d=>week[d]=val);
-  }
-  return week;
-}
-const fmtT = x => Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
-function todayInfo(c){
-  const w = parseHours(c.hours); if(!w) return null;
-  const n = new Date(), d = (n.getDay()+6)%7, t = n.getHours()*60+n.getMinutes(), v = w[d];
-  if(v===null) return { open:null, text:"brak godzin na dziś" };
-  if(v===false) return { open:false, text:"dziś nieczynne" };
-  if(v[1]==null) return { open:null, text:"dziś od "+fmtT(v[0]) };
-  const open = t>=v[0] && t<v[1];
-  return { open, text:(open?"otwarte do ":"dziś ")+(open?fmtT(v[1]):fmtT(v[0])+"–"+fmtT(v[1])) };
-}
-function weekText(c){
-  const w = parseHours(c.hours); if(!w) return "";
-  const out=[]; let i=0;
-  while(i<7){ let j=i; while(j<6 && JSON.stringify(w[j+1])===JSON.stringify(w[i])) j++;
-    const v=w[i]; const lab = i===j?DN[i]:DN[i]+"–"+DN[j];
-    if(v!==null) out.push(lab+" "+(v===false?"nieczynne":v[1]==null?"od "+fmtT(v[0]):fmtT(v[0])+"–"+fmtT(v[1])));
-    i=j+1; }
-  return out.join(", ");
-}
+const st = { district:"", tags:new Set(), attrs:new Set(), sel:null, me:null, z:1 };
 
 function km(a,b){ const R=6371,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r;
   const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -373,9 +329,7 @@ const fmtKm = d => d<1 ? Math.round(d*100)*10+" m" : d.toFixed(1).replace(".",",
 function visible(){
   return CAFES.filter(c => (!st.district || baseD(c.district)===st.district)
     && [...st.tags].every(t => c.tags.includes(t))
-    && [...st.attrs].every(a => ATTRS[a][1](c))
-    && (!st.sun || c.garden==="tak")
-    && (!st.now || todayInfo(c)?.open===true));
+    && [...st.attrs].every(a => ATTRS[a][1](c)));
 }
 
 // ---- mapa ----
@@ -409,9 +363,7 @@ $("attrrow").insertAdjacentHTML("beforeend",Object.entries(ATTRS).map(([k,v])=>`
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ const set=b.dataset.tag?st.tags:st.attrs, k=b.dataset.tag||b.dataset.attr;
   if(k==="duzo") st.attrs.delete("kameralnie"); if(k==="kameralnie") st.attrs.delete("duzo");
   set.has(k)?set.delete(k):set.add(k); render(); });
-$("sun").onclick=()=>{ st.sun=!st.sun; say(st.sun?"Pokazuję kawiarnie z ogródkiem albo stolikami na zewnątrz. Większość działa tylko w sezonie.":""); render(); };
-$("now").onclick=()=>{ st.now=!st.now; say(st.now?"Pokazuję kawiarnie otwarte w tej chwili według znanych godzin. Te bez godzin są ukryte.":""); render(); };
-$("reset").onclick=()=>{ Object.assign(st,{district:"",sun:false,now:false}); st.tags.clear(); st.attrs.clear(); $("district").value=""; say(""); render(); };
+$("reset").onclick=()=>{ st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value=""; say(""); render(); };
 function say(t){ const m=$("msg"); m.textContent=t; m.hidden=!t; }
 $("geo").onclick=()=>{
   if(!navigator.geolocation){ say("Ta przeglądarka nie podaje lokalizacji. Kliknij na mapie, gdzie jesteś."); return; }
@@ -427,30 +379,25 @@ function select(id,scroll){ st.sel = st.sel===id && !scroll ? null : id; render(
 function details(c){
   const rows=[];
   if(c.food) rows.push(["Jedzenie",c.food]);
-  if(c.price) rows.push(["Mały szybki przelew",String(c.price).replace(".0","")+" zł"]);
   if(c.order && c.order!==DEFAULT_ORDER) rows.push(["Mój pewniak",c.order]);
   if(c.park) rows.push(["Park",c.park]);
   if(c.steps && c.steps!=="?") rows.push(["Wejście",c.steps==="tak"?"bez schodów":c.steps==="mały stopień"?"mały stopień":"są schody"]);
-  if(c.hours) rows.push(["Godziny",weekText(c)||c.hours]);
   return `<div class="more"><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
-    <div class="links">${c.maps?`<a href="${esc(c.maps)}" target="_blank" rel="noopener">Google Maps</a>`:""}${c.web?`<a href="${esc(c.web)}" target="_blank" rel="noopener">Instagram / www</a>`:""}</div>
-    ${c.hours?`<p class="small" style="margin-top:8px">Godziny: ${esc(c.hoursSrc||"")}. Przed wyjściem sprawdź profil kawiarni.</p>`:`<p class="small" style="margin-top:8px">Nie znam godzin tej kawiarni. Sprawdź jej profil.</p>`}</div>`;
+    <div class="links">${c.maps?`<a href="${esc(c.maps)}" target="_blank" rel="noopener">Google Maps</a>`:""}${c.web?`<a href="${esc(c.web)}" target="_blank" rel="noopener">Instagram / www</a>`:""}</div></div>`;
 }
 function render(){
   document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.tag?st.tags.has(b.dataset.tag):st.attrs.has(b.dataset.attr))?"true":"false"));
-  $("sun").setAttribute("aria-pressed",st.sun); $("now").setAttribute("aria-pressed",st.now);
   let v=visible().map(c=>({c,d:st.me?km(st.me,c):null}));
   if(st.me) v.sort((a,b)=>a.d-b.d);
   $("count").textContent=`Pokazuję ${v.length} z ${CAFES.length}`;
-  $("list").innerHTML = v.length ? v.map(({c,d},i)=>{ const h=todayInfo(c);
-    return `<article class="card${c.id===st.sel?" on":""}${pics(c).length?" hasph":""}" data-id="${c.id}">${gal(c)}
+  $("list").innerHTML = v.length ? v.map(({c,d},i)=>`<article class="card${c.id===st.sel?" on":""}${pics(c).length?" hasph":""}" data-id="${c.id}">${gal(c)}
       <div class="top"><h3>${esc(c.name)}${st.me&&i===0?'<span class="near">najbliżej</span>':""}</h3>${d!=null?`<span class="dist">${fmtKm(d)}</span>`:""}</div>
-      <div class="meta">${esc(c.district)} · ${esc(c.address.replace(/\s*\(.*\)/,""))}${h?` · <span class="${h.open?"open":h.open===false?"closed":""}">${esc(h.text)}</span>`:""}</div>
+      <div class="meta">${esc(c.district)} · ${esc(c.address.replace(/\s*\(.*\)/,""))}</div>
       <p>${esc(c.note)}</p>
       <div class="tags">${c.tags.map(t=>`<span class="tag">${TAGS[t]}</span>`).join("")}${Object.entries(ATTRS).filter(([,a])=>a[1](c)).map(([,a])=>`<span class="tag a">${a[0]}</span>`).join("")}</div>
       ${details(c)}
       ${c.id===st.sel?"":`<span class="small">Kliknij, żeby zobaczyć szczegóły</span>`}
-    </article>`;}).join("")
+    </article>`).join("")
     : `<div class="empty">Żadna kawiarnia nie spełnia wszystkich filtrów naraz. Odznacz któryś albo wyczyść filtry.</div>`;
   document.querySelectorAll(".card").forEach(el=>el.onclick=e=>{ if(!e.target.closest("a")&&!e.target.closest(".gnav")&&!(el.classList.contains("on")&&e.target.closest(".galw"))) select(+el.dataset.id,false); }); wireGal();
   draw();
@@ -465,7 +412,7 @@ function mini(c){ return `<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMi
 const ideas=WEEKEND.filter(w=>CAFES.some(c=>c.name===w.cafe)).map(w=>w.also&&!CAFES.some(c=>c.name===w.also)?{...w,also:null,text:w.textSolo||w.text}:w);
 $("weekend").innerHTML=ideas.map(w=>`<article class="idea">${w.photo?`<img class="iph" src="${IMG}${w.photo}-m.jpg" alt="" loading="lazy">`:mini()}<div class="in"><h3>${esc(w.title)}</h3><div class="when">${esc(w.when)}</div><p>${esc(w.text)}</p><div class="row" style="margin-top:auto"><button class="btn" data-show="${esc(w.cafe)}">${w.also?esc(w.cafe):"Pokaż na mapie"}</button>${w.also?`<button class="btn" data-show="${esc(w.also)}">${esc(w.also)}</button>`:""}</div></div></article>`).join("");
 document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{ const c=CAFES.find(x=>x.name===b.dataset.show);
-  Object.assign(st,{district:"",sun:false,now:false}); st.tags.clear(); st.attrs.clear(); $("district").value="";
+  st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value="";
   st.sel=c.id; render(); map.setView([c.lat,c.lng],15); box.scrollIntoView({behavior:"smooth",block:"start"}); });
 
 render();
