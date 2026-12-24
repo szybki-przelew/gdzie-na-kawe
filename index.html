@@ -413,8 +413,8 @@ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ const set=b.datase
   if(k==="duzo") st.attrs.delete("kameralnie"); if(k==="kameralnie") st.attrs.delete("duzo");
   set.has(k)?set.delete(k):set.add(k); render(); });
 $("reset").onclick=()=>{ st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value=""; say(""); hint(); render(); };
-// podpowiedź o mapie widoczna od razu, dopóki nie znamy miejsca startu
-function hint(){ if(!st.me) pickOnMap(); }
+// podpowiedź o mapie: na komputerze widoczna od razu, dopóki nie znamy miejsca startu
+function hint(){ if(!phone() && !st.me) pickOnMap(); }
 function say(t){ const m=$("msg"); m.textContent=t; m.hidden=!t; }
 $("geo").onclick=()=>{
   if(!navigator.geolocation){ pickOnMap(); return; }
