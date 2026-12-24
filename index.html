@@ -238,6 +238,30 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
 .nav .links2 a{white-space:nowrap}
 @media(max-width:600px){.nav .logo{font-size:15px;letter-spacing:.16em;white-space:nowrap}.nav .links2{gap:16px}.omnie-in{padding-inline:20px}}
 @media(min-width:701px){header.band .head{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:18px}}
+
+/* układ: najpierw kawiarnie, mapa drugorzędna */
+#main{scroll-margin-top:70px}#mapbox{scroll-margin-top:152px}
+.main{grid-template-columns:minmax(0,1fr);gap:0}
+.main>section{display:contents}
+.main>section>*{order:3}
+.main>section>.row:first-child{order:1}
+.maph{display:none}
+@media(min-width:861px){
+.mapbox{order:2;display:none;position:relative;top:0;aspect-ratio:auto;height:420px;margin-top:18px}
+.mapon .mapbox{display:block}
+#filbtn{display:none}
+.filters{grid-template-columns:auto 1fr 1.4fr;gap:28px;align-items:start}
+.filters .row{align-content:start}
+.list{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px;align-items:start;padding-top:22px}
+.card{border:0;padding:0 0 12px}
+.galw,.card.on .galw{float:none;width:100%;margin:0 0 14px}
+}
+@media(max-width:860px){
+#mapbtn{display:none}
+.filters{display:none}.filon .filters{display:grid}
+.maph{display:block;order:4;margin:44px 0 16px}
+.mapbox{order:5;height:min(100vw,440px)}
+}
 </style></head><body>
 <div class="topbar">Sprawdzone kawiarnie specialty w Warszawie · mały szybki przelew</div>
 <nav class="nav"><a class="logo" href="#">Gdzie na kawę</a><div class="links2"><a href="#mapbox">Mapa</a><a href="#weekend">Weekend</a><a href="#omnie">O mnie</a></div></nav>
@@ -245,7 +269,8 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
   <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej.</p></div>
   <p class="warn">Zdjęcia i opisy są moje, z własnych wizyt.</p>
 </div></header>
-<main class="band" style="padding-top:8px"><div class="wrap main">
+<main class="band" style="padding-top:8px"><div class="wrap main" id="main">
+  <h2 class="maph">Kawiarnie na mapie</h2>
   <div class="mapbox" id="mapbox">
     <div id="map" aria-label="Mapa Warszawy z kawiarniami"></div>
     <div class="mapui"><button id="zin" aria-label="Przybliż">+</button><button id="zout" aria-label="Oddal">−</button></div>
@@ -254,9 +279,11 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
   <section>
     <div class="row">
       <button class="btn primary" id="geo">Najbliższa mnie</button>
+      <button class="btn" id="filbtn" aria-expanded="false" aria-controls="filters">Filtry</button>
+      <button class="btn" id="mapbtn" aria-expanded="false" aria-controls="mapbox">Mapa</button>
       <p class="msg" id="msg" hidden></p>
     </div>
-    <div class="filters">
+    <div class="filters" id="filters">
       <div class="row"><span class="lbl">Dzielnica</span><select id="district" aria-label="Dzielnica"></select></div>
       <div class="row" id="tagrow"><span class="lbl">Polecam na</span></div>
       <div class="row" id="attrrow"><span class="lbl">Miejsce</span></div>
@@ -350,7 +377,23 @@ function draw(){
   if(st.me){ if(!meMarker) meMarker=L.circleMarker([st.me.lat,st.me.lng],{radius:8,color:"#fff",weight:3,fillColor:"#3d8bd9",fillOpacity:1}).addTo(map).bindTooltip("jestem tutaj",{permanent:true,direction:"right",offset:[8,0]});
     else meMarker.setLatLng([st.me.lat,st.me.lng]); }
 }
-map.on("click",e=>{ st.me={lat:e.latlng.lat,lng:e.latlng.lng}; say("Ustawiłem punkt startowy. Lista jest posortowana od najbliższej."); render(); });
+// Telefon: mapa jest zawsze widoczna pod listą. Komputer: rozwija się przyciskiem nad listą.
+const phone=()=>matchMedia("(max-width:860px)").matches;
+let mapReady=phone(), picking=false;
+function showMap(on){
+  $("main").classList.toggle("mapon",on); $("mapbtn").setAttribute("aria-expanded",on); $("mapbtn").textContent=on?"Ukryj mapę":"Mapa";
+  map.invalidateSize();
+  if(on && !mapReady){ mapReady=true; if(st.me) map.setView([st.me.lat,st.me.lng],14); else map.fitBounds(bounds,{padding:[30,30]}); }
+}
+$("mapbtn").onclick=()=>showMap(!$("main").classList.contains("mapon"));
+$("filbtn").onclick=()=>$("filbtn").setAttribute("aria-expanded",$("main").classList.toggle("filon"));
+document.querySelectorAll('a[href="#mapbox"]').forEach(a=>a.addEventListener("click",()=>showMap(true)));
+function pickOnMap(why){ picking=true; showMap(true); say(why+(phone()?" Otwórz „Mapa” u góry strony i dotknij miejsca, w którym jesteś.":" Kliknij na mapie, gdzie jesteś, a posortuję listę.")); }
+// na telefonie zwykłe dotknięcie mapy nie zmienia kolejności listy, dopóki ktoś nie szuka najbliższej kawiarni
+map.on("click",e=>{ if(phone() && !picking) return;
+  st.me={lat:e.latlng.lat,lng:e.latlng.lng}; say("Ustawiłem punkt startowy. Lista jest posortowana od najbliższej."); render();
+  if(picking && phone()) $("main").scrollIntoView({behavior:"smooth",block:"start"});
+  picking=false; });
 $("zin").onclick=()=>map.zoomIn();
 $("zout").onclick=()=>map.zoomOut();
 const C={}; // zgodność z kodem pomysłów weekendowych
@@ -366,15 +409,15 @@ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ const set=b.datase
 $("reset").onclick=()=>{ st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value=""; say(""); render(); };
 function say(t){ const m=$("msg"); m.textContent=t; m.hidden=!t; }
 $("geo").onclick=()=>{
-  if(!navigator.geolocation){ say("Ta przeglądarka nie podaje lokalizacji. Kliknij na mapie, gdzie jesteś."); return; }
+  if(!navigator.geolocation){ pickOnMap("Ta przeglądarka nie podaje lokalizacji."); return; }
   say("Pobieram lokalizację…");
   try{ navigator.geolocation.getCurrentPosition(
     p=>{ st.me={lat:p.coords.latitude,lng:p.coords.longitude}; say("Mam Twoją lokalizację. Najbliższa kawiarnia jest na górze listy."); render(); map.setView([st.me.lat,st.me.lng],14); },
-    ()=>say("Tutaj lokalizacja jest niedostępna. Kliknij na mapie, gdzie jesteś, a posortuję listę."),{timeout:8000,maximumAge:60000});
-  }catch(e){ say("Lokalizacja niedostępna. Kliknij na mapie, gdzie jesteś."); }
+    ()=>pickOnMap("Lokalizacja jest niedostępna."),{timeout:8000,maximumAge:60000});
+  }catch(e){ pickOnMap("Lokalizacja jest niedostępna."); }
 };
 function select(id,scroll){ st.sel = st.sel===id && !scroll ? null : id; render(); if(st.sel!=null && !scroll){ const c=CAFES.find(x=>x.id===st.sel); map.panTo([c.lat,c.lng]); }
-  if(scroll){ const el=document.querySelector(`.card[data-id="${id}"]`); el&&el.scrollIntoView({block:"nearest",behavior:"smooth"}); } }
+  if(scroll){ const el=document.querySelector(`.card[data-id="${id}"]`); el&&el.scrollIntoView({block:"start",behavior:"smooth"}); } }
 
 function details(c){
   const rows=[];
@@ -387,6 +430,7 @@ function details(c){
 }
 function render(){
   document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.tag?st.tags.has(b.dataset.tag):st.attrs.has(b.dataset.attr))?"true":"false"));
+  const nf=st.tags.size+st.attrs.size+(st.district?1:0); $("filbtn").textContent="Filtry"+(nf?` (${nf})`:"");
   let v=visible().map(c=>({c,d:st.me?km(st.me,c):null}));
   if(st.me) v.sort((a,b)=>a.d-b.d);
   $("count").textContent=`Pokazuję ${v.length} z ${CAFES.length}`;
@@ -413,7 +457,7 @@ const ideas=WEEKEND.filter(w=>CAFES.some(c=>c.name===w.cafe)).map(w=>w.also&&!CA
 $("weekend").innerHTML=ideas.map(w=>`<article class="idea">${w.photo?`<img class="iph" src="${IMG}${w.photo}-m.jpg" alt="" loading="lazy">`:mini()}<div class="in"><h3>${esc(w.title)}</h3><div class="when">${esc(w.when)}</div><p>${esc(w.text)}</p><div class="row" style="margin-top:auto"><button class="btn" data-show="${esc(w.cafe)}">${w.also?esc(w.cafe):"Pokaż na mapie"}</button>${w.also?`<button class="btn" data-show="${esc(w.also)}">${esc(w.also)}</button>`:""}</div></div></article>`).join("");
 document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{ const c=CAFES.find(x=>x.name===b.dataset.show);
   st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value="";
-  st.sel=c.id; render(); map.setView([c.lat,c.lng],15); box.scrollIntoView({behavior:"smooth",block:"start"}); });
+  st.sel=c.id; render(); showMap(true); map.setView([c.lat,c.lng],15); box.scrollIntoView({behavior:"smooth",block:"start"}); });
 
 render();
 })();
