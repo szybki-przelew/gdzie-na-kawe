@@ -411,7 +411,9 @@ $("attrrow").insertAdjacentHTML("beforeend",Object.entries(ATTRS).map(([k,v])=>`
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ const set=b.dataset.tag?st.tags:st.attrs, k=b.dataset.tag||b.dataset.attr;
   if(k==="duzo") st.attrs.delete("kameralnie"); if(k==="kameralnie") st.attrs.delete("duzo");
   set.has(k)?set.delete(k):set.add(k); render(); });
-$("reset").onclick=()=>{ st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value=""; say(""); render(); };
+$("reset").onclick=()=>{ st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value=""; say(""); hint(); render(); };
+// telefon: podpowiedź o mapie widoczna od razu, dopóki nie znamy miejsca startu
+function hint(){ if(phone() && !st.me) pickOnMap(); }
 function say(t){ const m=$("msg"); m.textContent=t; m.hidden=!t; }
 $("geo").onclick=()=>{
   if(!navigator.geolocation){ pickOnMap(); return; }
@@ -464,6 +466,7 @@ document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{ const c=CAFE
   st.district=""; st.tags.clear(); st.attrs.clear(); $("district").value="";
   st.sel=c.id; render(); showMap(true); map.setView([c.lat,c.lng],15); box.scrollIntoView({behavior:"smooth",block:"start"}); });
 
+hint();
 render();
 })();
 </script>
