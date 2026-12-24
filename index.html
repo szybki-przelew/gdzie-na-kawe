@@ -270,7 +270,7 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
   <div><h1>Gdzie na kawę</h1><p>Moje sprawdzone kawiarnie w Warszawie: do czego je polecam, gdzie są i która jest najbliżej.</p></div>
   <p class="warn">Wszystkie zdjęcia na tej stronie zostały zrobione przeze mnie, a opisy to wnioski z moich wizyt w kawiarniach. Daj znać, jeśli powinienem odwiedzić miejsce, którego jeszcze tu nie ma!</p>
 </div></header>
-<main class="band" style="padding-top:8px"><div class="wrap main" id="main">
+<main class="band" style="padding-top:8px"><div class="wrap main filon" id="main">
   <h2 class="maph">Kawiarnie na mapie</h2>
   <div class="mapbox" id="mapbox">
     <div id="map" aria-label="Mapa Warszawy z kawiarniami"></div>
@@ -280,7 +280,7 @@ header.band .warn{color:#5a5b4f;border-left:3px solid #7b2232}}
   <section>
     <div class="row">
       <button class="btn primary" id="geo">Najbliższa mnie</button>
-      <button class="btn" id="filbtn" aria-expanded="false" aria-controls="filters">Filtry</button>
+      <button class="btn" id="filbtn" aria-expanded="true" aria-controls="filters">Ukryj filtry</button>
       <button class="btn" id="mapbtn" aria-expanded="false" aria-controls="mapbox">Mapa</button>
       <p class="msg" id="msg" hidden></p>
     </div>
@@ -387,11 +387,13 @@ function showMap(on){
   if(on && !mapReady){ mapReady=true; if(st.me) map.setView([st.me.lat,st.me.lng],14); else map.fitBounds(bounds,{padding:[30,30]}); }
 }
 $("mapbtn").onclick=()=>showMap(!$("main").classList.contains("mapon"));
-$("filbtn").onclick=()=>$("filbtn").setAttribute("aria-expanded",$("main").classList.toggle("filon"));
+// filtry na telefonie: domyślnie rozwinięte, można je schować
+function filLabel(){ const n=st.tags.size+st.attrs.size+(st.district?1:0); $("filbtn").textContent=$("main").classList.contains("filon")?"Ukryj filtry":"Filtry"+(n?` (${n})`:""); }
+$("filbtn").onclick=()=>{ $("filbtn").setAttribute("aria-expanded",$("main").classList.toggle("filon")); filLabel(); };
 document.querySelectorAll('a[href="#mapbox"]').forEach(a=>a.addEventListener("click",()=>showMap(true)));
-function pickOnMap(){ picking=true; showMap(true);
-  say("Nie sprawdzam Twojej lokalizacji – gdy wskażesz na mapie miejsce, gdzie jesteś, posortuję listę i wskażę najbliższe kawiarnie!");
-  if(phone()){ const a=document.createElement("a"); a.href="#mapbox"; a.textContent="Przejdź do mapy"; $("msg").append(" ",a); } }
+function pickOnMap(){ picking=true; say("Otwórz „");
+  const a=document.createElement("a"); a.href="#mapbox"; a.textContent="Mapa"; a.onclick=()=>showMap(true);
+  $("msg").append(a,"” u góry strony i dotknij miejsca, w którym jesteś, a pokażę Ci, która kawiarnia jest najbliżej!"); }
 // na telefonie zwykłe dotknięcie mapy nie zmienia kolejności listy, dopóki ktoś nie szuka najbliższej kawiarni
 map.on("click",e=>{ if(phone() && !picking) return;
   st.me={lat:e.latlng.lat,lng:e.latlng.lng}; say("Ustawiłem punkt startowy. Lista jest posortowana od najbliższej."); render();
@@ -433,7 +435,7 @@ function details(c){
 }
 function render(){
   document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.tag?st.tags.has(b.dataset.tag):st.attrs.has(b.dataset.attr))?"true":"false"));
-  const nf=st.tags.size+st.attrs.size+(st.district?1:0); $("filbtn").textContent="Filtry"+(nf?` (${nf})`:"");
+  filLabel();
   let v=visible().map(c=>({c,d:st.me?km(st.me,c):null}));
   if(st.me) v.sort((a,b)=>a.d-b.d);
   $("count").textContent=`Pokazuję ${v.length} z ${CAFES.length}`;
